@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Health Check{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">// liveness &amp; readiness</span>
+  <h1 class="page-title">Health Check</h1>
+  <p class="page-sub">Used by Render and uptime monitors to verify the service is alive.</p>
+</div>
+
+<div class="hero-card" style="text-align:center; padding:48px 36px;">
+  {% if status == 'healthy' %}
+    <div style="font-size:48px; margin-bottom:14px;">💚</div>
+    <div style="font-size:24px; font-weight:700; color:var(--accent); font-family:'JetBrains Mono',monospace;">
+      ALL SYSTEMS HEALTHY
+    </div>
+  {% else %}
+    <div style="font-size:48px; margin-bottom:14px;">⚠️</div>
+    <div style="font-size:24px; font-weight:700; color:var(--warn); font-family:'JetBrains Mono',monospace;">
+      DEGRADED
+    </div>
+  {% endif %}
+  <p style="color:var(--text-lo); margin-top:10px; font-size:13.5px;">
+    Last checked {{ timestamp }}
+  </p>
+</div>
+
+<div class="section-title">Diagnostics</div>
+<div class="panel">
+  <div class="kv-row">
+    <span class="kv-key">Service status</span>
+    <span class="kv-val" style="color:{{ 'var(--accent)' if status == 'healthy' else 'var(--warn)' }};">{{ status }}</span>
+  </div>
+  <div class="kv-row">
+    <span class="kv-key">Database</span>
+    <span class="kv-val" style="color:{{ 'var(--accent)' if database == 'connected' else 'var(--danger)' }};">{{ database }}</span>
+  </div>
+  <div class="kv-row">
+    <span class="kv-key">Uptime</span>
+    <span class="kv-val">{{ uptime_human }}</span>
+  </div>
+  <div class="kv-row">
+    <span class="kv-key">App version</span>
+    <span class="kv-val">v{{ version }}</span>
+  </div>
+  {% if error %}
+  <div class="kv-row">
+    <span class="kv-key">Error</span>
+    <span class="kv-val" style="color:var(--danger);">{{ error }}</span>
+  </div>
+  {% endif %}
+</div>
+
+<div class="section-title">JSON Endpoint</div>
+<div class="panel">
+  <p style="color:var(--text-lo); font-size:13px; margin-bottom:12px;">
+    Render and external monitors should poll the dedicated JSON endpoint below.
+  </p>
+  <div class="console" style="max-height:none;">
+    <div class="log-line"><span class="log-msg">GET /health.json</span></div>
+    <div class="log-line"><span class="log-msg">→ {"status": "{{ status }}", "database": "{{ database }}", "uptime_seconds": {{ uptime_seconds }}, "version": "{{ version }}"}</span></div>
+  </div>
+</div>
+{% endblock %}
+

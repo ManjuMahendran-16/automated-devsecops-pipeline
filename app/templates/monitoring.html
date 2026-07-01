@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Monitoring{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">// observability</span>
+  <h1 class="page-title">Monitoring Dashboard</h1>
+  <p class="page-sub">Build performance trends and live security posture.</p>
+</div>
+
+<div class="grid grid-2">
+  <div class="stat-card">
+    <span class="stat-label">Service Uptime</span>
+    <span class="stat-value accent">{{ uptime_human }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Current Health</span>
+    {% if latest_deploy and latest_deploy.health == 'healthy' %}
+      <span class="stat-value accent">Healthy</span>
+    {% elif latest_deploy and latest_deploy.health == 'degraded' %}
+      <span class="stat-value warn">Degraded</span>
+    {% else %}
+      <span class="stat-value" style="color:var(--text-lo);">Unknown</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="section-title">Build Duration Trend</div>
+<div class="panel">
+  {% if duration_series %}
+  <div class="bars">
+    {% set max_val = duration_series|map(attribute='value')|max %}
+    {% for point in duration_series %}
+    <div class="bar-col">
+      <div class="bar" data-height="{{ (point.value / max_val * 120)|round|int }}px" style="height:{{ (point.value / max_val * 120)|round|int }}px;"></div>
+      <div class="bar-label">{{ point.value }}s</div>
+    </div>
+    {% endfor %}
+  </div>
+  <p style="color:var(--text-lo); font-size:12px; margin-top:14px;">
+    Build duration (seconds) per pipeline run, most recent on the right.
+  </p>
+  {% else %}
+  <div class="empty-state">Not enough completed runs yet to chart a trend.</div>
+  {% endif %}
+</div>
+
+<div class="section-title">Security Findings Distribution</div>
+<div class="panel">
+  {% set max_count = severity_totals.values()|max %}
+  {% for sev, count in severity_totals.items() %}
+  <div class="sev-bar-row">
+    <span class="sev-bar-label sev {{ sev }}" style="background:transparent; padding:0;">{{ sev }}</span>
+    <div class="sev-bar-track">
+      <div class="sev-bar-fill"
+           data-width="{{ (count / max_count * 100) if max_count else 0 }}%"
+           style="background:
+             {% if sev == 'critical' %}var(--danger)
+             {% elif sev == 'high' %}var(--warn)
+             {% elif sev == 'medium' %}var(--accent-2)
+             {% else %}var(--text-lo){% endif %};">
+      </div>
+    </div>
+    <span class="sev-bar-count">{{ count }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="section-title">Latest Production Deployment</div>
+<div class="panel">
+  {% if latest_deploy %}
+  <div class="kv-row"><span class="kv-key">Version</span><span class="kv-val">v{{ latest_deploy.version }}</span></div>
+  <div class="kv-row"><span class="kv-key">Target</span><span class="kv-val">{{ latest_deploy.target }}</span></div>
+  <div class="kv-row"><span class="kv-key">Status</span><span class="kv-val">{{ latest_deploy.status }}</span></div>
+  <div class="kv-row"><span class="kv-key">Deployed</span><span class="kv-val">{{ latest_deploy.deployed_at.strftime('%b %d, %H:%M') }}</span></div>
+  {% else %}
+  <div class="empty-state">No deployments recorded yet.</div>
+  {% endif %}
+</div>
+{% endblock %}
+

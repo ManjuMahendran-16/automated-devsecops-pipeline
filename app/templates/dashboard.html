@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">// pipeline overview</span>
+  <h1 class="page-title">Dashboard</h1>
+  <p class="page-sub">Real-time summary of every CI/CD pipeline run.</p>
+</div>
+
+<div class="grid grid-4">
+  <div class="stat-card">
+    <span class="stat-label">Total Runs</span>
+    <span class="stat-value">{{ total }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Successful</span>
+    <span class="stat-value accent">{{ success }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Running</span>
+    <span class="stat-value info">{{ running }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Avg. Duration</span>
+    <span class="stat-value">{{ avg_duration }}s</span>
+  </div>
+</div>
+
+<div class="section-title">Recent Pipeline Runs</div>
+<div class="panel" style="padding:0;">
+  {% if runs %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Commit</th>
+          <th>Branch</th>
+          <th>Stage</th>
+          <th>Status</th>
+          <th>Started</th>
+          <th>Duration</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for run in runs %}
+        <tr>
+          <td class="cell-mono">{{ run.commit_sha[:7] }}</td>
+          <td>{{ run.branch }}</td>
+          <td class="cell-mono">{{ run.stage }}</td>
+          <td>
+            {% if run.status == 'success' %}
+              <span class="pill success">success</span>
+            {% elif run.status == 'running' %}
+              <span class="pill running">running</span>
+            {% else %}
+              <span class="pill failed">failed</span>
+            {% endif %}
+          </td>
+          <td class="cell-mono">{{ run.started_at.strftime('%b %d, %H:%M') }}</td>
+          <td class="cell-mono">{{ run.duration_seconds and (run.duration_seconds ~ 's') or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">No pipeline runs yet. Push a commit to trigger the workflow.</div>
+  {% endif %}
+</div>
+
+<div class="section-title">Security Snapshot</div>
+<div class="grid grid-2">
+  <div class="stat-card">
+    <span class="stat-label">Total Findings</span>
+    <span class="stat-value warn">{{ findings_count }}</span>
+    <div class="stat-foot">across all scanned runs</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Critical Findings</span>
+    <span class="stat-value danger">{{ critical_count }}</span>
+    <div class="stat-foot">
+      <a href="{{ url_for('main.security') }}" style="color:var(--accent-2);">view full report →</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

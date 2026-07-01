@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}DevSecOps Pipeline{% endblock %} — Console</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-brand">
+      <span class="brand-dot"></span>
+      <span class="brand-text">devsecops<span class="brand-accent">/pipeline</span></span>
+    </div>
+
+    <nav class="rail-nav">
+      <a href="{{ url_for('main.home') }}" class="nav-item {{ 'active' if active == 'home' }}">
+        <span class="nav-ico">🏠</span><span>Home</span>
+      </a>
+      <a href="{{ url_for('main.dashboard') }}" class="nav-item {{ 'active' if active == 'dashboard' }}">
+        <span class="nav-ico">📊</span><span>Dashboard</span>
+      </a>
+      <a href="{{ url_for('main.security') }}" class="nav-item {{ 'active' if active == 'security' }}">
+        <span class="nav-ico">🛡️</span><span>Security Scan</span>
+      </a>
+      <a href="{{ url_for('main.deployments') }}" class="nav-item {{ 'active' if active == 'deployments' }}">
+        <span class="nav-ico">🚀</span><span>Deployment</span>
+      </a>
+      <a href="{{ url_for('main.logs') }}" class="nav-item {{ 'active' if active == 'logs' }}">
+        <span class="nav-ico">📝</span><span>Logs</span>
+      </a>
+      <a href="{{ url_for('main.health') }}" class="nav-item {{ 'active' if active == 'health' }}">
+        <span class="nav-ico">❤️</span><span>Health Check</span>
+      </a>
+      <a href="{{ url_for('main.monitoring') }}" class="nav-item {{ 'active' if active == 'monitoring' }}">
+        <span class="nav-ico">📈</span><span>Monitoring</span>
+      </a>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="foot-row"><span class="foot-dot ok"></span> system nominal</div>
+      <div class="foot-version">v{{ config.APP_VERSION if config is defined else '1.0.0' }}</div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
+

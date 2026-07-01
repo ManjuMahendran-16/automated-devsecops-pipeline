@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Deployment Status{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">// continuous deployment</span>
+  <h1 class="page-title">Deployment Status</h1>
+  <p class="page-sub">Current production state and deployment history.</p>
+</div>
+
+{% if current %}
+<div class="hero-card">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+    <div>
+      <span class="eyebrow">current production deployment</span>
+      <div style="font-size:26px; font-weight:700; font-family:'JetBrains Mono',monospace; margin:8px 0;">
+        v{{ current.version }}
+      </div>
+      <div style="color:var(--text-lo); font-size:13px;">
+        target: {{ current.target }} &nbsp;·&nbsp; deployed {{ current.deployed_at.strftime('%b %d, %Y at %H:%M') }}
+      </div>
+    </div>
+    <div style="text-align:right;">
+      {% if current.status == 'live' %}
+        <span class="pill success" style="font-size:13px; padding:6px 14px;">live</span>
+      {% elif current.status == 'rolled_back' %}
+        <span class="pill warn" style="font-size:13px; padding:6px 14px;">rolled back</span>
+      {% else %}
+        <span class="pill failed" style="font-size:13px; padding:6px 14px;">failed</span>
+      {% endif %}
+      <div style="margin-top:8px; font-size:12px; color:var(--text-lo);">
+        health:
+        {% if current.health == 'healthy' %}
+          <span style="color:var(--accent); font-weight:600;">● healthy</span>
+        {% elif current.health == 'degraded' %}
+          <span style="color:var(--warn); font-weight:600;">● degraded</span>
+        {% else %}
+          <span style="color:var(--danger); font-weight:600;">● down</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="section-title">Deployment History</div>
+<div class="panel" style="padding:0;">
+  {% if deploys %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Environment</th>
+          <th>Target</th>
+          <th>Status</th>
+          <th>Health</th>
+          <th>Deployed At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in deploys %}
+        <tr>
+          <td class="cell-mono">v{{ d.version }}</td>
+          <td>{{ d.environment }}</td>
+          <td class="cell-mono">{{ d.target }}</td>
+          <td>
+            {% if d.status == 'live' %}
+              <span class="pill success">live</span>
+            {% elif d.status == 'rolled_back' %}
+              <span class="pill warn">rolled back</span>
+            {% else %}
+              <span class="pill failed">failed</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if d.health == 'healthy' %}
+              <span style="color:var(--accent);">● healthy</span>
+            {% elif d.health == 'degraded' %}
+              <span style="color:var(--warn);">● degraded</span>
+            {% else %}
+              <span style="color:var(--text-lo);">● unknown</span>
+            {% endif %}
+          </td>
+          <td class="cell-mono">{{ d.deployed_at.strftime('%b %d, %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">No deployments yet.</div>
+  {% endif %}
+</div>
+{% endblock %}
+

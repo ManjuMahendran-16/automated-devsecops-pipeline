@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="hero-card">
+  <span class="eyebrow">// automated devsecops pipeline</span>
+  <h1 class="page-title" style="font-size:34px; margin-bottom:14px;">
+    Ship faster. Scan everything.<br>Deploy with confidence.
+  </h1>
+  <p class="page-sub" style="max-width:560px; font-size:15px; line-height:1.6;">
+    Every commit is built, tested, security-scanned, and deployed automatically —
+    no manual steps, no late-stage surprises. This console gives you a live view
+    into the pipeline that makes it happen.
+  </p>
+
+  <div style="display:flex; gap:12px; margin-top:24px;">
+    <a href="{{ url_for('main.dashboard') }}" class="btn">View Dashboard →</a>
+    <a href="{{ url_for('main.security') }}" class="btn btn-ghost">Security Report</a>
+  </div>
+</div>
+
+<div class="section-title">At a Glance</div>
+<div class="grid grid-3">
+  <div class="stat-card">
+    <span class="stat-label">Total Pipeline Runs</span>
+    <span class="stat-value">{{ total_runs }}</span>
+    <div class="stat-foot">since project start</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Success Rate</span>
+    <span class="stat-value accent">{{ success_rate }}%</span>
+    <div class="stat-foot">builds passing all gates</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Current Version</span>
+    <span class="stat-value info">v{{ app_version }}</span>
+    <div class="stat-foot">
+      {% if latest_deploy %}
+        deployed {{ latest_deploy.deployed_at.strftime('%b %d, %H:%M') }}
+      {% else %}
+        not yet deployed
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="section-title">What This Pipeline Does</div>
+<div class="grid grid-4">
+  <div class="panel">
+    <div style="font-size:22px; margin-bottom:10px;">🔁</div>
+    <div style="font-weight:600; font-size:13.5px; margin-bottom:6px;">Continuous Integration</div>
+    <div style="color:var(--text-lo); font-size:12.5px; line-height:1.5;">Lint, unit test, and build a Docker image on every push.</div>
+  </div>
+  <div class="panel">
+    <div style="font-size:22px; margin-bottom:10px;">🛡️</div>
+    <div style="font-weight:600; font-size:13.5px; margin-bottom:6px;">Shift-Left Security</div>
+    <div style="color:var(--text-lo); font-size:12.5px; line-height:1.5;">Snyk and Trivy scan dependencies and images before deploy.</div>
+  </div>
+  <div class="panel">
+    <div style="font-size:22px; margin-bottom:10px;">☁️</div>
+    <div style="font-weight:600; font-size:13.5px; margin-bottom:6px;">Automated Deployment</div>
+    <div style="color:var(--text-lo); font-size:12.5px; line-height:1.5;">Verified builds ship straight to Render with zero manual steps.</div>
+  </div>
+  <div class="panel">
+    <div style="font-size:22px; margin-bottom:10px;">📈</div>
+    <div style="font-weight:600; font-size:13.5px; margin-bottom:6px;">Live Monitoring</div>
+    <div style="color:var(--text-lo); font-size:12.5px; line-height:1.5;">Health checks and metrics tracked continuously post-deploy.</div>
+  </div>
+</div>
+{% endblock %}
+

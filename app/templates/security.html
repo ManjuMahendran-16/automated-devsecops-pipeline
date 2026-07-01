@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Security Scan{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">// shift-left security</span>
+  <h1 class="page-title">Security Scan Report</h1>
+  <p class="page-sub">Findings from Snyk (dependency scanning) and Trivy (container image scanning).</p>
+</div>
+
+<div class="grid grid-4">
+  <div class="stat-card">
+    <span class="stat-label">Critical</span>
+    <span class="stat-value danger">{{ counts.critical }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">High</span>
+    <span class="stat-value warn">{{ counts.high }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Medium</span>
+    <span class="stat-value info">{{ counts.medium }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Low</span>
+    <span class="stat-value">{{ counts.low }}</span>
+  </div>
+</div>
+
+<div class="section-title">Findings</div>
+<div class="panel" style="padding:0;">
+  {% if findings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Severity</th>
+          <th>Scanner</th>
+          <th>Package</th>
+          <th>Issue</th>
+          <th>Fixed In</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in findings %}
+        <tr>
+          <td><span class="sev {{ f.severity }}">{{ f.severity }}</span></td>
+          <td class="cell-mono">{{ f.scanner }}</td>
+          <td class="cell-mono">{{ f.package }}</td>
+          <td>{{ f.title }}</td>
+          <td class="cell-mono">{{ f.fixed_in or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">✅ No vulnerabilities found in the latest scans.</div>
+  {% endif %}
+</div>
+
+<div class="section-title">Scan Policy</div>
+<div class="panel">
+  <div class="kv-row"><span class="kv-key">Critical severity</span><span class="kv-val" style="color:var(--danger)">blocks pipeline</span></div>
+  <div class="kv-row"><span class="kv-key">High severity</span><span class="kv-val" style="color:var(--warn)">requires review</span></div>
+  <div class="kv-row"><span class="kv-key">Medium / Low severity</span><span class="kv-val" style="color:var(--text-lo)">logged, non-blocking</span></div>
+  <div class="kv-row"><span class="kv-key">Scan tools</span><span class="kv-val">Snyk CLI + Trivy</span></div>
+</div>
+{% endblock %}
+

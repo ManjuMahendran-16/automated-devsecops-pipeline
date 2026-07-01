@@ -1,0 +1,486 @@
+/* ─────────────────────────────────────────────────────────
+   DevSecOps Pipeline Console
+   Design tokens:
+   --bg-void   #0B0E14   page background
+   --bg-panel  #11151D   card / rail background
+   --bg-raised #161B26   raised / hover surface
+   --line      #232938   hairline borders
+   --text-hi   #E7ECF5   primary text
+   --text-lo   #7C8699   secondary text
+   --accent    #3DDC97   terminal green (success / brand)
+   --accent-2  #4FA8FF   info blue
+   --warn      #F2B544   warning amber
+   --danger    #FF5D5D   critical red
+   Display face: JetBrains Mono (data/headings)
+   Body face:    Inter (descriptive text)
+   ───────────────────────────────────────────────────────── */
+
+:root {
+  --bg-void:   #0B0E14;
+  --bg-panel:  #11151D;
+  --bg-raised: #161B26;
+  --line:      #232938;
+  --text-hi:   #E7ECF5;
+  --text-lo:   #7C8699;
+  --accent:    #3DDC97;
+  --accent-2:  #4FA8FF;
+  --warn:      #F2B544;
+  --danger:    #FF5D5D;
+  --radius:    10px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-void);
+  color: var(--text-hi);
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* ───────── shell layout ───────── */
+.shell {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  min-height: 100vh;
+}
+
+@media (max-width: 880px) {
+  .shell { grid-template-columns: 1fr; }
+  .rail { position: static; height: auto; }
+}
+
+/* ───────── rail (sidebar) ───────── */
+.rail {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--line);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.rail-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+
+.brand-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  flex-shrink: 0;
+}
+
+.brand-accent { color: var(--accent); }
+
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-lo);
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav-item:hover { background: var(--bg-raised); color: var(--text-hi); }
+
+.nav-item.active {
+  background: var(--bg-raised);
+  color: var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.nav-ico { font-size: 15px; width: 18px; text-align: center; }
+
+.rail-foot {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font-size: 11px;
+  color: var(--text-lo);
+}
+
+.foot-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+
+.foot-dot { width: 6px; height: 6px; border-radius: 50%; }
+.foot-dot.ok { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+.foot-version { font-family: 'JetBrains Mono', monospace; opacity: 0.6; }
+
+/* ───────── stage (main content) ───────── */
+.stage {
+  padding: 36px 44px 60px;
+  max-width: 1180px;
+}
+
+@media (max-width: 600px) {
+  .stage { padding: 24px 18px 48px; }
+}
+
+.page-head {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+.page-sub {
+  color: var(--text-lo);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* ───────── cards / panels ───────── */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+}
+
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 880px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+/* ───────── stat cards ───────── */
+.stat-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-lo);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.stat-value.accent { color: var(--accent); }
+.stat-value.warn { color: var(--warn); }
+.stat-value.danger { color: var(--danger); }
+.stat-value.info { color: var(--accent-2); }
+
+.stat-foot {
+  font-size: 12px;
+  color: var(--text-lo);
+  margin-top: 6px;
+}
+
+/* ───────── status pills ───────── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pill::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill.success { color: var(--accent); background: rgba(61, 220, 151, 0.12); }
+.pill.running { color: var(--accent-2); background: rgba(79, 168, 255, 0.12); }
+.pill.failed  { color: var(--danger); background: rgba(255, 93, 93, 0.12); }
+.pill.warn    { color: var(--warn); background: rgba(242, 181, 68, 0.12); }
+.pill.neutral { color: var(--text-lo); background: rgba(124, 134, 153, 0.12); }
+
+.pill.running::before { animation: pulse 1.4s infinite; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ───────── tables ───────── */
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+
+thead th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-lo);
+  font-weight: 600;
+  padding: 0 14px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+tbody td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--bg-raised); }
+
+.cell-mono { font-family: 'JetBrains Mono', monospace; color: var(--text-lo); }
+
+/* ───────── severity badges ───────── */
+.sev {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 5px;
+}
+.sev.critical { background: rgba(255, 93, 93, 0.16); color: var(--danger); }
+.sev.high     { background: rgba(242, 181, 68, 0.16); color: var(--warn); }
+.sev.medium   { background: rgba(79, 168, 255, 0.16); color: var(--accent-2); }
+.sev.low      { background: rgba(124, 134, 153, 0.16); color: var(--text-lo); }
+
+/* ───────── log console ───────── */
+.console {
+  background: #060709;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.85;
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+.log-line { display: flex; gap: 12px; white-space: pre-wrap; }
+.log-time { color: var(--text-lo); flex-shrink: 0; }
+.log-level { flex-shrink: 0; width: 52px; font-weight: 700; }
+.log-level.INFO  { color: var(--accent-2); }
+.log-level.WARN  { color: var(--warn); }
+.log-level.ERROR { color: var(--danger); }
+.log-stage { color: var(--text-lo); flex-shrink: 0; }
+.log-msg { color: var(--text-hi); }
+
+/* ───────── progress / pipeline stages ───────── */
+.stage-track {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 24px 0;
+}
+
+.stage-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  position: relative;
+}
+
+.stage-circle {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 700;
+  border: 2px solid var(--line);
+  background: var(--bg-panel);
+  color: var(--text-lo);
+  z-index: 1;
+}
+
+.stage-node.done .stage-circle { border-color: var(--accent); color: var(--accent); background: rgba(61,220,151,0.08); }
+.stage-node.active .stage-circle { border-color: var(--accent-2); color: var(--accent-2); background: rgba(79,168,255,0.08); }
+
+.stage-line {
+  position: absolute;
+  top: 17px; left: -50%;
+  width: 100%; height: 2px;
+  background: var(--line);
+  z-index: 0;
+}
+.stage-node:first-child .stage-line { display: none; }
+.stage-node.done .stage-line { background: var(--accent); }
+
+.stage-label { font-size: 11.5px; color: var(--text-lo); text-align: center; }
+.stage-node.done .stage-label, .stage-node.active .stage-label { color: var(--text-hi); }
+
+/* ───────── bar chart (monitoring) ───────── */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 160px;
+  padding-top: 10px;
+}
+
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1;
+  height: 100%;
+}
+
+.bar {
+  width: 100%;
+  background: linear-gradient(180deg, var(--accent-2), rgba(79,168,255,0.25));
+  border-radius: 3px 3px 0 0;
+  min-height: 4px;
+}
+
+.bar-label {
+  font-size: 9.5px;
+  color: var(--text-lo);
+  font-family: 'JetBrains Mono', monospace;
+  text-align: center;
+  margin-top: 6px;
+}
+
+/* ───────── severity distribution bars ───────── */
+.sev-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.sev-bar-label { width: 80px; font-size: 12px; font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
+.sev-bar-track { flex: 1; height: 8px; background: var(--bg-raised); border-radius: 4px; overflow: hidden; }
+.sev-bar-fill { height: 100%; border-radius: 4px; }
+.sev-bar-count { width: 28px; text-align: right; font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--text-lo); flex-shrink: 0; }
+
+/* ───────── misc ───────── */
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-lo);
+  margin: 36px 0 14px;
+}
+.section-title:first-child { margin-top: 0; }
+
+.divider { height: 1px; background: var(--line); margin: 28px 0; border: none; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #06140D;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: opacity 0.15s;
+}
+.btn:hover { opacity: 0.85; }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text-hi);
+}
+
+.hero-card {
+  background: linear-gradient(135deg, var(--bg-panel) 0%, var(--bg-raised) 100%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 36px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-card::after {
+  content: '';
+  position: absolute;
+  top: -40%; right: -10%;
+  width: 360px; height: 360px;
+  background: radial-gradient(circle, rgba(61,220,151,0.12), transparent 70%);
+  pointer-events: none;
+}
+
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.kv-row:last-child { border-bottom: none; }
+.kv-key { color: var(--text-lo); }
+.kv-val { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+
+.empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--text-lo);
+  font-size: 13.5px;
+}
+

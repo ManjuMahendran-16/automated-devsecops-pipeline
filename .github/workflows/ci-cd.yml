@@ -1,0 +1,133 @@
+name: DevSecOps Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: devsecops-app
+
+jobs:
+
+  # ── 1. Lint & Unit Test ───────────────────────────────────────
+  build-and-test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: devsecops
+          POSTGRES_PASSWORD: devsecops
+          POSTGRES_DB: devsecops_db
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U devsecops"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint with flake8
+        run: flake8 app run.py --max-line-length=120 --extend-ignore=E203
+
+      - name: Run unit tests
+        env:
+          DATABASE_URL: postgresql://devsecops:devsecops@localhost:5432/devsecops_db
+        run: pytest -v --cov=app tests/
+
+  # ── 2. Security Scan (Shift-Left) ─────────────────────────────
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies (for scanning)
+        run: pip install -r requirements.txt
+
+      - name: Run Snyk to check for dependency vulnerabilities
+        uses: snyk/actions/python@master
+        continue-on-error: true   # don't fail the demo pipeline; report only
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          args: --severity-threshold=high
+
+      - name: Build image for scanning
+        run: docker build -t ${{ env.IMAGE_NAME }}:scan .
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "${{ env.IMAGE_NAME }}:scan"
+          format: "table"
+          severity: "CRITICAL,HIGH"
+          exit-code: "0"   # set to "1" to hard-fail the pipeline on findings
+
+  # ── 3. Build & Push Docker Image ──────────────────────────────
+  build-image:
+    name: Build & Push Image
+    runs-on: ubuntu-latest
+    needs: security-scan
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}/${{ env.IMAGE_NAME }}:latest
+            ghcr.io/${{ github.repository }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+  # ── 4. Deploy to Render ───────────────────────────────────────
+  deploy:
+    name: Deploy to Render
+    runs-on: ubuntu-latest
+    needs: build-image
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Trigger Render deploy hook
+        run: curl -f "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+
+      - name: Wait for service to come up
+        run: sleep 30
+
+      - name: Verify deployment health
+        run: |
+          curl -f "${{ secrets.RENDER_APP_URL }}/health.json" || \
+          (echo "Health check failed after deploy" && exit 1)
+

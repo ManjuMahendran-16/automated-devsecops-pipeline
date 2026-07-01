@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Logs{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">// pipeline execution logs</span>
+  <h1 class="page-title">Logs</h1>
+  <p class="page-sub">
+    {% if run %}
+      Output from the latest pipeline run — <span class="cell-mono">{{ run.commit_sha[:7] }}</span> on {{ run.branch }}.
+    {% else %}
+      No pipeline runs recorded yet.
+    {% endif %}
+  </p>
+</div>
+
+<div class="console">
+  {% if logs %}
+    {% for log in logs %}
+    <div class="log-line">
+      <span class="log-time">{{ log.timestamp.strftime('%H:%M:%S') }}</span>
+      <span class="log-level {{ log.level }}">{{ log.level }}</span>
+      <span class="log-stage">[{{ log.stage }}]</span>
+      <span class="log-msg">{{ log.message }}</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="log-line"><span class="log-msg" style="color:var(--text-lo);">No logs to display.</span></div>
+  {% endif %}
+</div>
+{% endblock %}
+
