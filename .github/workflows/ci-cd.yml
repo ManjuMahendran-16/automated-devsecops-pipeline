@@ -49,7 +49,7 @@ jobs:
       - name: Run unit tests
         env:
           DATABASE_URL: postgresql://devsecops:devsecops@localhost:5432/devsecops_db
-        run: pytest -v --cov=app tests/
+        run: python -m pytest -v --cov=app tests/
 
   security-scan:
     name: Security Scan
