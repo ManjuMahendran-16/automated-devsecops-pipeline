@@ -92,6 +92,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: security-scan
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -132,4 +135,3 @@ jobs:
         run: |
           curl -f "${{ secrets.RENDER_APP_URL }}/health.json" || \
           (echo "Health check failed after deploy" && exit 1)
-
