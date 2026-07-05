@@ -141,3 +141,6 @@ Performance/load testing stage (k6 or JMeter)
 Full observability stack (Prometheus + Grafana)
 DAST scanning (OWASP ZAP) against the deployed service
 Mobile dashboard for pipeline status
+
+## Live Demo
+Deployed at: https://automated-devsecops-pipeline.onrender.com
